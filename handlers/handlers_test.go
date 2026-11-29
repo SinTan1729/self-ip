@@ -47,7 +47,7 @@ func newClient(t *testing.T) *http.Client {
 
 	client := &http.Client{}
 	client.Transport = roundTripperFunc(func(req *http.Request) (*http.Response, error) {
-		req.Header.Set("X-API-Key", os.Getenv("API_KEY"))
+		req.Header.Set("X-API-Key", "testing")
 		req.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:89.0) Gecko/20100101 Firefox/89.0")
 		return http.DefaultTransport.RoundTrip(req)
 	})
@@ -78,7 +78,18 @@ func TestServer(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, "make", "run", "--directory", "..")
+	script := `#!/bin/sh
+	cd ..
+	go build -o self-ip .
+	export API_KEY=testing
+    export SELF_IP_API_KEY=UhuczvvNFNF556G7h3dShwptYgk4sopmoQfqxuaAW50JifRbVzBQgEGqXnEIR9Q56nTNMSyTVfHy2uCNQOQdUA
+	export SELF_IP_API_KEY_HASH_ALGORITHM=SHA512
+    export SELF_IP_ENABLE_PORT_CHECKER=True
+	export SELF_IP_ENABLE_HOSTNAME=True
+    rm -f ./state/banManager.gob
+	./self-ip
+	`
+	cmd := exec.CommandContext(ctx, "sh", "-c", script)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	cmd.SysProcAttr = &syscall.SysProcAttr{
