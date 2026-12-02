@@ -310,7 +310,7 @@ func (writer LogWriter) Write(bytes []byte) (int, error) {
 	)
 }
 
-func LogText(clientIP string, mode Mode, queryIP string, attemptType uint) string {
+func LogPrint(clientIP string, mode Mode, queryIP string, attemptType uint) {
 	var prefix string
 	var color string
 	var modeText string
@@ -345,7 +345,7 @@ func LogText(clientIP string, mode Mode, queryIP string, attemptType uint) strin
 		queryText = ", query: " + queryIP
 	}
 
-	return fmt.Sprintf("%s%s from %s%s%s%s", color, prefix, clientIP, modeText, queryText, Reset)
+	log.Printf("%s%s from %s%s%s%s", color, prefix, clientIP, modeText, queryText, Reset)
 }
 
 func ParseTrustedProxies(value string) ([]netip.Prefix, error) {

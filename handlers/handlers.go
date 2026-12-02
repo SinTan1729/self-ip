@@ -30,13 +30,13 @@ func PublicHandler(w http.ResponseWriter, r *http.Request, appData *i.AppData) {
 	// Short circuit for IP Only mode
 	if modeStr == "ip_only" {
 		if !i.CheckAuth(appData.Config.ApiKeys, appData.Config.ApiKeyHashAlg, r.Header.Get("X-API-Key"), url.Query().Get("api_key")) {
-			log.Println(i.LogText(clientIP, i.IPOnly, queryIP, i.Unauthorized))
+			defer i.LogPrint(clientIP, i.IPOnly, queryIP, i.Unauthorized)
 			w.Header().Set("WWW-Authenticate", `Basic realm="restricted"`)
 			http.Error(w, "401 Unauthorized", http.StatusUnauthorized)
 			return
 		}
 		fmt.Fprint(w, clientIP)
-		log.Println(i.LogText(clientIP, i.IPOnly, clientIP, i.GoodAttempt))
+		defer i.LogPrint(clientIP, i.IPOnly, clientIP, i.GoodAttempt)
 		return
 	}
 
@@ -62,20 +62,20 @@ func PublicHandler(w http.ResponseWriter, r *http.Request, appData *i.AppData) {
 		mode = i.BadMode
 	}
 	if appData.BanManager.IsBanned(clientIP) {
-		log.Println(i.LogText(clientIP, mode, queryIP, i.BadAttempt))
+		defer i.LogPrint(clientIP, mode, queryIP, i.BadAttempt)
 		defer appData.BanManager.ProcessBan(clientIP)
 		http.Error(w, "429 Too Many Requests", http.StatusTooManyRequests)
 		return
 	}
 	if badIP || mode == i.BadMode {
-		log.Println(i.LogText(clientIP, mode, queryIP, i.BadAttempt))
+		defer i.LogPrint(clientIP, mode, queryIP, i.BadAttempt)
 		defer appData.BanManager.ProcessBan(clientIP)
 		http.Error(w, "400 Bad Request", http.StatusBadRequest)
 		return
 	}
 
 	if !i.CheckAuth(appData.Config.ApiKeys, appData.Config.ApiKeyHashAlg, r.Header.Get("X-API-Key"), url.Query().Get("api_key")) {
-		log.Println(i.LogText(clientIP, mode, queryIP, i.Unauthorized))
+		defer i.LogPrint(clientIP, mode, queryIP, i.Unauthorized)
 		defer appData.BanManager.ProcessBan(clientIP)
 		w.Header().Set("WWW-Authenticate", `Basic realm="restricted"`)
 		http.Error(w, "401 Unauthorized", http.StatusUnauthorized)
@@ -93,7 +93,7 @@ func PublicHandler(w http.ResponseWriter, r *http.Request, appData *i.AppData) {
 		w.Header().Set("Content-Type", "text/plain")
 	}
 
-	log.Println(i.LogText(clientIP, mode, queryIP, i.GoodAttempt))
+	defer i.LogPrint(clientIP, mode, queryIP, i.GoodAttempt)
 	defer appData.BanManager.Reset(clientIP)
 	fmt.Fprintf(w, "%s", data)
 }
@@ -138,20 +138,20 @@ func PortHandler(w http.ResponseWriter, r *http.Request, appData *i.AppData) {
 	}
 
 	if appData.BanManager.IsBanned(clientIP) {
-		log.Println(i.LogText(clientIP, mode, queryIP, i.BadAttempt))
+		defer i.LogPrint(clientIP, mode, queryIP, i.BadAttempt)
 		defer appData.BanManager.ProcessBan(clientIP)
 		http.Error(w, "429 Too Many Requests", http.StatusTooManyRequests)
 		return
 	}
 	if !i.CheckAuth(appData.Config.ApiKeys, appData.Config.ApiKeyHashAlg, r.Header.Get("X-API-Key"), url.Query().Get("api_key")) {
-		log.Println(i.LogText(clientIP, mode, logAddress, i.Unauthorized))
+		defer i.LogPrint(clientIP, mode, logAddress, i.Unauthorized)
 		defer appData.BanManager.ProcessBan(clientIP)
 		w.Header().Set("WWW-Authenticate", `Basic realm="restricted"`)
 		http.Error(w, "401 Unauthorized", http.StatusUnauthorized)
 		return
 	}
 	if badRequest != "" {
-		log.Println(i.LogText(clientIP, mode, logAddress, i.BadAttempt))
+		defer i.LogPrint(clientIP, mode, logAddress, i.BadAttempt)
 		defer appData.BanManager.ProcessBan(clientIP)
 		http.Error(w, "400 Bad Request: "+badRequest, http.StatusBadRequest)
 		return
@@ -185,7 +185,7 @@ func PortHandler(w http.ResponseWriter, r *http.Request, appData *i.AppData) {
 		log.Fatal(err)
 	}
 
-	log.Println(i.LogText(clientIP, mode, logAddress, i.GoodAttempt))
+	defer i.LogPrint(clientIP, mode, logAddress, i.GoodAttempt)
 	defer appData.BanManager.Reset(clientIP)
 	fmt.Fprint(w, string(jsonData))
 }
