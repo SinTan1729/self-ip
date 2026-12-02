@@ -8,8 +8,10 @@ pkgname := "self-ip"
 build:
     go build -o {{ pkgname }}
 
-test:
-    rm -f ./state/banManager.gob
+reset:
+    rm -f state/banManager.gob
+
+test: reset
     go test -count=1 ./handlers
 
 run: build
