@@ -74,7 +74,7 @@ func main() {
 		log.Println("Initiated rate limiter.")
 		banManager = b
 	} else {
-		log.Fatal("Failed to initiate rate limiter.", err)
+		log.Fatal("Failed to initiate rate limiter: ", err)
 	}
 
 	appData := i.AppData{

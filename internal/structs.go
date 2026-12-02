@@ -224,12 +224,19 @@ type banRecord struct {
 	LastFailed  time.Time
 	BannedUntil time.Time
 }
+type banLogEntry struct {
+	Type   uint8
+	IP     string
+	Record *banRecord
+}
 
 type BanManager struct {
-	mu      sync.RWMutex
-	diskMu  sync.Mutex
-	records map[netip.Addr]*banRecord
-	path    string
+	mu        sync.RWMutex
+	diskMu    sync.Mutex
+	records   map[netip.Addr]*banRecord
+	path      string
+	logDirty  bool
+	logFrames int
 
 	Threshold  uint32
 	BaseDelay  time.Duration
